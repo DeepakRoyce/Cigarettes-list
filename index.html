@@ -4,194 +4,263 @@
   <meta charset="UTF-8">
   <title>Cigarette Stock Manager</title>
 
-  <!-- Bootstrap for responsiveness -->
+  <!-- Bootstrap -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
     rel="stylesheet"
   />
 
   <style>
-    /* Additional layout tweaks */
     body {
       background: #f8f9fa;
-      padding: 15px;
+      padding: 20px;
+    }
+
+    .header-title {
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 25px;
     }
 
     .section-title {
-      margin-top: 25px;
-      margin-bottom: 10px;
-      font-weight: bold;
-      font-size: 1.3rem;
+      margin: 15px 0;
+      font-weight: 600;
+      font-size: 1.25rem;
     }
 
     .table-container {
-      max-height: 60vh;
+      max-height: 70vh;
       overflow-y: auto;
+      border-radius: 6px;
     }
 
-    /* Mobile adjustments */
+    /* Mobile improvements */
     @media (max-width: 576px) {
       .table-container {
-        max-height: 50vh;
+        max-height: 55vh;
       }
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
 
-    <h2 class="text-center mb-3">Cigarette Stock Manager</h2>
-    <p class="text-center">Load your CSV or JSON file to begin.</p>
+<div class="container">
 
-    <!-- File Upload -->
-    <div class="mb-3">
-      <input type="file" id="fileInput" class="form-control" accept=".csv,.json" />
-    </div>
+  <h2 class="header-title">Cigarette Stock Manager</h2>
 
-    <!-- Search Bar -->
-    <div class="mb-3">
-      <input type="text" id="searchBar" class="form-control" placeholder="Search cigarettes...">
-    </div>
+  <!-- Search Bar -->
+  <input type="text" id="searchBar" class="form-control mb-3"
+         placeholder="Search cigarettes...">
 
-    <div class="row">
-      
-      <!-- Main List -->
-      <div class="col-md-8 mb-4">
-        <div class="section-title">Cigarette List</div>
-        <div class="table-container">
-          <table class="table table-striped table-bordered">
-            <thead class="table-dark">
-              <tr>
-                <th>Select</th>
-                <th>Name</th>
-                <th>Stock</th>
-              </tr>
-            </thead>
-            <tbody id="cigaretteTable"></tbody>
-          </table>
-        </div>
+  <div class="row">
+
+    <!-- Main List -->
+    <div class="col-md-8 mb-4">
+      <div class="section-title">Cigarette List</div>
+      <div class="table-container shadow-sm bg-white">
+        <table class="table table-striped table-bordered">
+          <thead class="table-dark">
+          <tr>
+            <th>Select</th>
+            <th>Name</th>
+            <th>Stock</th>
+          </tr>
+          </thead>
+          <tbody id="cigaretteTable"></tbody>
+        </table>
       </div>
-
-      <!-- Selected Items -->
-      <div class="col-md-4 mb-4">
-        <div class="section-title text-danger">Has to be Collected</div>
-        <div class="table-container">
-          <table class="table table-bordered">
-            <thead class="table-danger">
-              <tr>
-                <th>Name</th>
-                <th>Stock</th>
-              </tr>
-            </thead>
-            <tbody id="selectedList"></tbody>
-          </table>
-        </div>
-      </div>
-
     </div>
+
+    <!-- Selected Low Stock -->
+    <div class="col-md-4 mb-4">
+      <div class="section-title text-danger">Has to be Collected</div>
+      <div class="table-container shadow-sm bg-white">
+        <table class="table table-bordered">
+          <thead class="table-danger">
+          <tr>
+            <th>Name</th>
+            <th>Stock</th>
+          </tr>
+          </thead>
+          <tbody id="selectedList"></tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 
-  <!-- JavaScript logic -->
-  <script>
-    let cigarettes = []; // Full list from CSV/JSON
-    let filtered = [];   // For search results
-    let selectedItems = []; // For low-stock selected items
+</div>
 
-    // Read local CSV file
-    function parseCSV(text) {
-      const lines = text.trim().split("\n");
-      const headers = lines[0].split(",").map(h => h.trim());
+<!-- JavaScript -->
+<script>
+  /* ----------------------------------------------
+     Cigarette List – Fully Preloaded from Your Data
+     Stock starts blank; you can add stock values later.
+  ---------------------------------------------- */
+  const cigarettes = [
+    "Mayfair Sky Blue 20pk",
+    "Mayfair Sky Blue Superkings 100s 20pk",
+    "Mayfair SuperKings Orginal 100s 20pk",
+    "MayFair 20pk",
+    "JPS Cool Fusion 100s",
+    "JPS Cool Fusion 20pk",
+    "JPS Gold 20pk",
+    "JPS Gold 100s 20pk",
+    "Jps Red 20 pk",
+    "Jps Red 100s",
+    "JPS Red 25s",
+    "JPS blue 20",
+    "JPS Blue 100",
+    "Jps Blue 25s",
+    "MarlBoro Red 20pk",
+    "MarlBoro Touch 20pk",
+    "Marlboro Gold 100s 20pk",
+    "Marlboro Gold 20PK",
+    "Marlboro Gold 27pk",
+    "Benson & Hedges Gold 100s",
+    "Benson & Hedges Gold 20pk",
+    "Bensons & Hedges Gold 26s",
+    "Benson & Hedges Gold 32s",
+    "Pall Mall Flow Red 20pk",
+    "Silk Cut Silver 100s 20pk",
+    "Silk Cut Silver 20pk",
+    "Silk Cut Choice Green 20pk",
+    "Silk Cut Choice SuperLine Green",
+    "Pall Mall Flow Blue 20pk",
+    "Carrolls Number One",
+    "Rothmans 20pk",
+    "Major",
+    "Player's Navy Cut 20",
+    "Superkings Bright 20pk",
+    "Superkings Black 20pk",
+    "John Player Bright Blue 20pk",
+    "John Player Blue 100s",
+    "John Player compact 20pk",
+    "John Player 20pk",
+    "Silk Cut Red 20pk",
+    "Silk Cut Blue 20pk",
+    "Silk Cut Blue 100s",
+    "Silk Cut Blue 23pk",
+    "Silk Cut Blue 26pk",
+    "Silk Cut Purple 20pk",
+    "Silk Cut Purple 100s",
+    "Silk Cut Purple 26s",
+    "Amber Leaf Orginal Box",
+    "Amber leaf Blonde Box",
+    "Amber Leaf Orginal Pouch",
+    "Amber Leaf Blonde pouch",
+    "Riverstone Pouch",
+    "John Player Blue Pouch",
+    "Cutlers Choice Orginal Pouch",
+    "Old Holborne Pouch",
+    "JPS Blue Pouch",
+    "JPS Silve Pouch",
+    "Drum Bright Blue Pouch",
+    "Drum Orginal Pouch",
+    "Golden Virginia Yellow Pouch",
+    "Golden Virginia The Orginal Pouch",
+    "Silk Cut Purple 32s",
+    "B & H Select 100s",
+    "Camel Filters 20pk",
+    "Camel Blue 20pk",
+    "Vogue Bleue Compact 20pk",
+    "Vogue Essence Bleue 20pk",
+    "Pall Mall Shift 100s 20pk",
+    "Pall Mall Shift 20 pk",
+    "Pall Mall Flow Red Superkings 100s",
+    "Pall Mall Red Flow 30pk",
+    "Pall Mall Flow Blue Superkings",
+    "Pall Mall Blue 30pk",
+    "Mini Moods Double Filter",
+    "Henri Wintermans 5pk",
+    "Signature 10 Cigars",
+    "L & M Red Label",
+    "L & M blue Label",
+    "Mayfair Superkings Sea Greens 100s",
+    "Mayfair Sea Green 20pk",
+    "Mayfair Superkings Orgininal 26s",
+    "Mayfair Orginal 26s",
+    "Mayfair Orginal 32",
+    "Dunhill International",
+    "Cigar",
+    "Ritmeester",
+    "Marlboro Bright",
+    "Ritmeester Half Corona",
+    "Hamlet",
+    "Marlboro Blue",
+    "Mayfair choice Red and Green capsule",
+    "Carrols 23"
+  ].map(name => ({ name, stock: "" }));
 
-      const rows = lines.slice(1).map(line => {
-        const values = line.split(",");
-        let obj = {};
-        headers.forEach((h, i) => {
-          obj[h] = values[i] ? values[i].trim() : "";
-        });
-        return obj;
-      });
+  let filtered = cigarettes;
+  let selectedItems = [];
 
-      return rows;
-    }
+  /* -------- Render Main Table -------- */
+  function renderTable(list) {
+    const tbody = document.getElementById("cigaretteTable");
+    tbody.innerHTML = "";
 
-    // Render main table
-    function renderTable(list) {
-      const tbody = document.getElementById("cigaretteTable");
-      tbody.innerHTML = "";
+    list.forEach((item, index) => {
+      const tr = document.createElement("tr");
 
-      list.forEach((item, index) => {
-        const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="checkbox" class="selectBox" data-index="${index}"></td>
+        <td>${item.name}</td>
+        <td><input type="number" class="form-control form-control-sm stockInput"
+                   value="${item.stock}" data-index="${index}"
+                   placeholder="Enter stock"></td>
+      `;
 
-        tr.innerHTML = `
-          <td>
-            <input type="checkbox" data-index="${index}" class="selectBox">
-          </td>
-          <td>${item.name}</td>
-          <td>${item.stock}</td>
-        `;
-
-        tbody.appendChild(tr);
-      });
-
-      // Add checkbox listeners
-      document.querySelectorAll(".selectBox").forEach(box => {
-        box.addEventListener("change", (e) => {
-          const itemIndex = e.target.getAttribute("data-index");
-          const item = filtered[itemIndex];
-
-          if (e.target.checked) {
-            selectedItems.push(item);
-          } else {
-            selectedItems = selectedItems.filter(x => x !== item);
-          }
-
-          renderSelected();
-        });
-      });
-    }
-
-    // Render "Has to be Collected" list
-    function renderSelected() {
-      const tbody = document.getElementById("selectedList");
-      tbody.innerHTML = "";
-
-      selectedItems.forEach(item => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.name}</td>
-          <td>${item.stock}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    // Handle search
-    document.getElementById("searchBar").addEventListener("input", function () {
-      const searchText = this.value.toLowerCase();
-      filtered = cigarettes.filter(item =>
-        item.name.toLowerCase().includes(searchText)
-      );
-      renderTable(filtered);
+      tbody.appendChild(tr);
     });
 
-    // File loading
-    document.getElementById("fileInput").addEventListener("change", async function () {
-      const file = this.files[0];
-      if (!file) return;
+    document.querySelectorAll(".selectBox").forEach(box => {
+      box.addEventListener("change", e => {
+        const i = e.target.getAttribute("data-index");
+        const item = filtered[i];
 
-      const text = await file.text();
+        if (e.target.checked) {
+          selectedItems.push(item);
+        } else {
+          selectedItems = selectedItems.filter(x => x !== item);
+        }
 
-      if (file.name.endsWith(".csv")) {
-        cigarettes = parseCSV(text);
-      } else if (file.name.endsWith(".json")) {
-        cigarettes = JSON.parse(text);
-      }
-
-      filtered = cigarettes;
-      renderTable(filtered);
+        renderSelected();
+      });
     });
-  </script>
+
+    /* Stock change listener */
+    document.querySelectorAll(".stockInput").forEach(input => {
+      input.addEventListener("input", e => {
+        const i = e.target.getAttribute("data-index");
+        filtered[i].stock = e.target.value;
+      });
+    });
+  }
+
+  /* -------- Render Selected -------- */
+  function renderSelected() {
+    const tbody = document.getElementById("selectedList");
+    tbody.innerHTML = "";
+
+    selectedItems.forEach(item => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${item.name}</td><td>${item.stock}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* -------- Search -------- */
+  document.getElementById("searchBar").addEventListener("input", function() {
+    const text = this.value.toLowerCase();
+    filtered = cigarettes.filter(item => item.name.toLowerCase().includes(text));
+    renderTable(filtered);
+  });
+
+  /* Initial render */
+  renderTable(cigarettes);
+</script>
 
 </body>
 </html>
